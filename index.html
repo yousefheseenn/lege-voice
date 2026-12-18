@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050507">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ليجي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#050507; --ink:#f4f4f7; --dim:#8b8b99; --line:rgba(255,255,255,.09);
+    --v1:#7c5cff; --v2:#22d3ee; --warn:#ff6b6b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:#000;color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Noto Naskh Arabic",sans-serif;
+    overflow:hidden;overscroll-behavior:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+    background:radial-gradient(120% 75% at 50% 0%,#0c0c16 0%,#060609 55%,#000 100%)}
+  #orb{position:relative;width:min(64vw,270px);aspect-ratio:1;border:0;padding:0;background:none;
+    display:grid;place-items:center;cursor:pointer;outline:none}
+  #orb .core{position:absolute;inset:17%;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,#ffffff 0%,#cfc2ff 16%,#8a6bff 42%,#4a2ecb 66%,#170f3d 88%);
+    box-shadow:0 0 70px rgba(124,92,255,.35),inset 0 0 44px rgba(255,255,255,.22);
+    transition:filter .35s ease, opacity .35s ease, box-shadow .35s ease}
+  #orb .halo,#orb .halo2{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.10);inset:0}
+  #orb .halo2{inset:-9%;border-color:rgba(255,255,255,.05)}
+  #orb[data-state="off"] .core{filter:saturate(.35) brightness(.75)}
+  #orb[data-state="listening"] .core{animation:breathe 2.8s ease-in-out infinite}
+  #orb[data-state="listening"] .halo{animation:ripple 2.8s ease-out infinite}
+  #orb[data-state="listening"] .halo2{animation:ripple 2.8s ease-out .9s infinite}
+  #orb[data-state="thinking"] .core{animation:spin 2.2s linear infinite;filter:saturate(1.25) brightness(1.05)}
+  #orb[data-state="speaking"] .core{animation:talk .55s ease-in-out infinite}
+  #orb[data-state="speaking"] .halo{animation:ripple .9s ease-out infinite}
+  #orb[data-state="error"] .core{background:radial-gradient(circle at 34% 28%,#fff,#ffb3b3 20%,#e5484d 55%,#4a0d10 90%);
+    box-shadow:0 0 60px rgba(229,72,77,.35),inset 0 0 40px rgba(255,255,255,.2)}
+  @keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 0 60px rgba(124,92,255,.30),inset 0 0 44px rgba(255,255,255,.2)}
+    50%{transform:scale(1.05);box-shadow:0 0 95px rgba(124,92,255,.55),inset 0 0 50px rgba(255,255,255,.28)}}
+  @keyframes ripple{0%{transform:scale(.95);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+  @keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.04)}100%{transform:rotate(360deg) scale(1)}}
+  @keyframes talk{0%,100%{transform:scale(1.0)}50%{transform:scale(1.075)}}
+  #label{font-size:17px;letter-spacing:.3px;color:var(--ink);opacity:.92;min-height:22px}
+  #heard{font-size:14px;color:var(--dim);min-height:20px;text-align:center;max-width:88vw;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #say{font-size:16px;line-height:1.65;color:#dcdce6;text-align:center;max-width:90vw;max-height:26vh;
+    overflow:auto;opacity:0;transition:opacity .3s ease}
+  #say.on{opacity:.95}
+  #gear{position:fixed;top:calc(14px + env(safe-area-inset-top));left:16px;width:40px;height:40px;border-radius:50%;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);font-size:18px;
+    display:grid;place-items:center;backdrop-filter:blur(8px);cursor:pointer}
+  #sheet{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);display:none;
+    align-items:flex-end;z-index:20}
+  #sheet.open{display:flex}
+  .card{width:100%;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#12121c,#0a0a11);
+    border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 20px calc(26px + env(safe-area-inset-bottom))}
+  .card h2{margin:0 0 4px;font-size:18px;font-weight:600}
+  .card p.sub{margin:0 0 16px;font-size:13px;color:var(--dim);line-height:1.6}
+  .row{margin-bottom:14px}
+  .row label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+  .row input,.row select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--ink);font-size:15px;font-family:inherit;outline:none}
+  .row input:focus,.row select:focus{border-color:rgba(124,92,255,.6)}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .toggle span{font-size:14px;line-height:1.5}
+  .switch{position:relative;width:50px;height:29px;flex:0 0 auto}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch i{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.14);transition:.2s}
+  .switch i:after{content:"";position:absolute;top:3px;right:3px;width:23px;height:23px;border-radius:50%;
+    background:#fff;transition:.2s}
+  .switch input:checked + i{background:var(--v1)}
+  .switch input:checked + i:after{transform:translateX(-21px)}
+  .btns{display:flex;gap:10px;margin-top:6px}
+  .btn{flex:1;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--ink);font-size:15px;font-family:inherit;cursor:pointer}
+  .btn.primary{background:linear-gradient(135deg,var(--v1),#5b3df0);border-color:transparent;font-weight:600}
+  .note{font-size:12px;color:var(--dim);line-height:1.7;margin-top:14px}
+  .err{color:var(--warn)}
+  a{color:#a99bff}
+</style>
+</head>
+<body>
+<div id="app">
+  <button id="orb" data-state="off" aria-label="شغّل السماع">
+    <span class="halo"></span><span class="halo2"></span><span class="core"></span>
+  </button>
+  <div id="label">مقفول</div>
+  <div id="heard"></div>
+  <div id="say"></div>
+</div>
+
+<button id="gear" aria-label="الإعدادات">⚙</button>
+
+<div id="sheet">
+  <div class="card">
+    <h2>الإعدادات</h2>
+    <p class="sub">المفتاح بيتخزن على تليفونك بس. مش بيتبعت لحد ومش موجود في الموقع.</p>
+    <div class="row">
+      <label for="key">مفتاح Groq</label>
+      <input id="key" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="gsk_...">
+    </div>
+    <div class="row">
+      <label for="provider">مين اللي بيرد</label>
+      <select id="provider"></select>
+    </div>
+    <div class="row">
+      <label for="model">الموديل</label>
+      <select id="model"></select>
+    </div>
+    <div class="row">
+      <div class="toggle">
+        <span>محتاج أقول «يا ليجي» الأول؟</span>
+        <span class="switch"><input id="wake" type="checkbox"><i></i></span>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="testVoice">جرّب الصوت</button>
+      <button class="btn" id="clearChat">امسح المحادثة</button>
+    </div>
+    <div class="btns">
+      <button class="btn primary" id="save">حفظ</button>
+    </div>
+    <div class="note" id="note"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
