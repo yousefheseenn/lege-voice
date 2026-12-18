@@ -26,12 +26,15 @@
   #orb{position:relative;width:min(64vw,270px);aspect-ratio:1;border:0;padding:0;background:none;
     display:grid;place-items:center;cursor:pointer;outline:none}
   #orb .core{position:absolute;inset:17%;border-radius:50%;
-    background:radial-gradient(circle at 34% 28%,#ffffff 0%,#cfc2ff 16%,#8a6bff 42%,#4a2ecb 66%,#170f3d 88%);
-    box-shadow:0 0 70px rgba(124,92,255,.35),inset 0 0 44px rgba(255,255,255,.22);
+    background:radial-gradient(circle at 34% 28%,#ffffff 0%,#ded6ff 13%,#a186ff 36%,#5b39e8 60%,#1d1250 84%,#0b0722 100%);
+    box-shadow:0 0 90px rgba(124,92,255,.5),0 0 170px rgba(34,211,238,.10),inset 0 0 60px rgba(255,255,255,.26);
     transition:filter .35s ease, opacity .35s ease, box-shadow .35s ease}
+  #orb .glow{position:absolute;inset:-22%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(124,92,255,.30),rgba(124,92,255,.06) 55%,transparent 72%);filter:blur(14px)}
   #orb .halo,#orb .halo2{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.10);inset:0}
   #orb .halo2{inset:-9%;border-color:rgba(255,255,255,.05)}
-  #orb[data-state="off"] .core{filter:saturate(.35) brightness(.75)}
+  #orb[data-state="off"] .core{filter:saturate(.55) brightness(.86)}
+  #orb[data-state="off"] .glow{opacity:.45}
   #orb[data-state="listening"] .core{animation:breathe 2.8s ease-in-out infinite}
   #orb[data-state="listening"] .halo{animation:ripple 2.8s ease-out infinite}
   #orb[data-state="listening"] .halo2{animation:ripple 2.8s ease-out .9s infinite}
@@ -88,7 +91,7 @@
 <body>
 <div id="app">
   <button id="orb" data-state="off" aria-label="شغّل السماع">
-    <span class="halo"></span><span class="halo2"></span><span class="core"></span>
+    <span class="glow"></span><span class="halo"></span><span class="halo2"></span><span class="core"></span>
   </button>
   <div id="label">مقفول</div>
   <div id="heard"></div>
