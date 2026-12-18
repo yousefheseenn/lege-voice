@@ -47,6 +47,7 @@
   let flushTimer = null;
   let restartTimer = null;
   let lastStart = 0;
+  let rapidFails = 0;
   let wl = null;
 
   function loadCfg() {
@@ -66,7 +67,7 @@
     state = s;
     orb.dataset.state = s;
     labelEl.textContent = (s === 'error') ? (msg || 'فيه مشكلة') : (LABELS[s] || '');
-    if (s === 'listening') heardEl.textContent = '';
+    if (s === 'listening') heardEl.textContent = cfg.wake ? 'قول «يا ليجي»' : '';
     if (s === 'off') { heardEl.textContent = ''; sayEl.classList.remove('on'); }
   }
 
@@ -240,13 +241,15 @@
   function onEnd() {
     rec = null;
     if (pending || interim) flush();
-    if (want && (state === 'listening')) scheduleRestart();
+    if (!want || state !== 'listening') return;
+    const quick = (Date.now() - lastStart) < 1500;
+    rapidFails = quick ? Math.min(rapidFails + 1, 6) : 0;
+    scheduleRestart(rapidFails ? Math.min(5000, 700 * rapidFails) : 550);
   }
 
-  function scheduleRestart() {
+  function scheduleRestart(delay) {
     if (restartTimer) return;
-    const wait = Math.max(400, 700 - (Date.now() - lastStart));
-    restartTimer = setTimeout(() => { restartTimer = null; if (want && state === 'listening') startListening(); }, wait);
+    restartTimer = setTimeout(() => { restartTimer = null; if (want && state === 'listening') startListening(); }, delay || 550);
   }
 
   function stopRec() {
@@ -399,7 +402,13 @@
   // أول تشغيل
   setState('off');
   if (!cfg.key) setTimeout(() => openSheet(true), 600);
-  else if (!pickVoice()) {
-    setTimeout(() => { labelEl.textContent = 'مفيش صوت عربي — هرد مكتوب'; }, 1200);
+
+  // الأصوات بتتحمّل بعد شوية على أندرويد، فبنستنى قبل ما نقول مفيش صوت عربي
+  function checkVoice() {
+    if (!pickVoice() && cfg.key) heardEl.textContent = 'مفيش صوت عربي على التلفون — هرد مكتوب';
+  }
+  if ('speechSynthesis' in window) {
+    speechSynthesis.addEventListener('voiceschanged', checkVoice);
+    setTimeout(checkVoice, 2500);
   }
 })();
