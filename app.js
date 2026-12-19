@@ -367,10 +367,11 @@
     wakeIn.checked = !!cfg.wake;
     fillProviders();
     const hasArabic = !!pickVoice();
+    const keyNote = 'المفتاح بيتحفظ في المتصفح على التليفون، و بيتبعت لـ Groq مع كل طلب عشان يعرف إنه انت. مش موجود جوه الموقع نفسه.';
     noteEl.innerHTML = first
-      ? 'حط المفتاح مرة واحدة و دوس حفظ. المفتاح بيتخزن على تليفونك بس.'
+      ? 'حط المفتاح مرة واحدة و دوس حفظ. ' + keyNote
       : (hasArabic
-        ? 'المفتاح بيتخزن على تليفونك بس، مش بيتبعت لحد ومش موجود في الموقع.'
+        ? keyNote
         : '<span class="err">مفيش صوت عربي متسطّب على التلفون. الرد هيظهر مكتوب بس.</span>');
     sheet.classList.add('open');
   }
