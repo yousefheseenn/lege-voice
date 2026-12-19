@@ -30,12 +30,13 @@
   const HIST_KEY = 'lege.voice.hist.v1';
   const WAKE_WORDS = ['يا ليجي', 'ياليجي', 'ليجي', 'يليجي', 'يا ليجى', 'ليجى', 'ليجا'];
 
-  const DEFAULTS = { provider: 'groq', model: 'openai/gpt-oss-120b', key: '', wake: true, voice: '' };
+  const DEFAULTS = { provider: 'groq', model: 'openai/gpt-oss-120b', key: '', wake: true, voice: '', ack: false };
 
   const $ = (s) => document.querySelector(s);
   const orb = $('#orb'), labelEl = $('#label'), heardEl = $('#heard'), sayEl = $('#say');
   const sheet = $('#sheet'), keyIn = $('#key'), provSel = $('#provider'), modelSel = $('#model');
   const wakeIn = $('#wake'), noteEl = $('#note');
+  const privacy = $('#privacy'), ackBtn = $('#ack'), stopBtn = $('#stop');
 
   let cfg = loadCfg();
   let hist = loadHist();
@@ -69,6 +70,7 @@
     labelEl.textContent = (s === 'error') ? (msg || 'فيه مشكلة') : (LABELS[s] || '');
     if (s === 'listening') heardEl.textContent = cfg.wake ? 'قول «يا ليجي»' : '';
     if (s === 'off') { heardEl.textContent = ''; sayEl.classList.remove('on'); }
+    stopBtn.hidden = (s === 'off');
   }
 
   function normalize(t) {
@@ -321,11 +323,19 @@
     if (state === 'off' || state === 'error') {
       // فك قفل الصوت من أول لمسة
       try { speechSynthesis.getVoices(); } catch (e) {}
-      startListening();
+      maybeStart();
     } else {
       stopAll();
     }
   });
+
+  stopBtn.addEventListener('click', () => stopAll());
+
+  function maybeStart() {
+    if (!cfg.ack) { privacy.classList.add('open'); return; }
+    if (!cfg.key) { openSheet(true); return; }
+    startListening();
+  }
 
   /* ---------- الإعدادات ---------- */
 
@@ -391,6 +401,22 @@
     noteEl.textContent = 'اتمسحت المحادثة.';
   });
 
+  ackBtn.addEventListener('click', () => {
+    cfg.ack = true; saveCfg();
+    privacy.classList.remove('open');
+    if (!cfg.key) openSheet(true);
+    else startListening();
+  });
+
+  $('#delKey').addEventListener('click', () => {
+    if (!confirm('متأكد إنك عايز تمسح المفتاح من التليفون؟ هتحتاج تحطه تاني عشان أرد عليك.')) return;
+    cfg.key = '';
+    saveCfg();
+    stopAll();
+    keyIn.value = '';
+    noteEl.textContent = 'اتمسح المفتاح من التليفون.';
+  });
+
   $('#gear').addEventListener('click', () => openSheet(false));
 
   if ('serviceWorker' in navigator) {
@@ -401,7 +427,8 @@
 
   // أول تشغيل
   setState('off');
-  if (!cfg.key) setTimeout(() => openSheet(true), 600);
+  if (!cfg.ack) setTimeout(() => privacy.classList.add('open'), 500);
+  else if (!cfg.key) setTimeout(() => openSheet(true), 600);
 
   // الأصوات بتتحمّل بعد شوية على أندرويد، فبنستنى قبل ما نقول مفيش صوت عربي
   function checkVoice() {
