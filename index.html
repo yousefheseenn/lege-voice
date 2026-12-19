@@ -57,9 +57,9 @@
   #gear{position:fixed;top:calc(14px + env(safe-area-inset-top));left:16px;width:40px;height:40px;border-radius:50%;
     border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);font-size:18px;
     display:grid;place-items:center;backdrop-filter:blur(8px);cursor:pointer}
-  #sheet{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);display:none;
+  #sheet,#privacy{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);display:none;
     align-items:flex-end;z-index:20}
-  #sheet.open{display:flex}
+  #sheet.open,#privacy.open{display:flex}
   .card{width:100%;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#12121c,#0a0a11);
     border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 20px calc(26px + env(safe-area-inset-bottom))}
   .card h2{margin:0 0 4px;font-size:18px;font-weight:600}
@@ -84,6 +84,11 @@
     color:var(--ink);font-size:15px;font-family:inherit;cursor:pointer}
   .btn.primary{background:linear-gradient(135deg,var(--v1),#5b3df0);border-color:transparent;font-weight:600}
   .note{font-size:12px;color:var(--dim);line-height:1.7;margin-top:14px}
+  #stop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));
+    padding:12px 34px;border-radius:99px;border:1px solid rgba(255,107,107,.5);background:rgba(229,72,77,.14);
+    color:#ffdada;font-size:16px;font-family:inherit;font-weight:600;backdrop-filter:blur(10px);cursor:pointer;z-index:10}
+  #stop[hidden]{display:none}
+  #heard,#label{padding-bottom:0}
   .err{color:var(--warn)}
   a{color:#a99bff}
 </style>
@@ -99,6 +104,17 @@
 </div>
 
 <button id="gear" aria-label="الإعدادات">⚙</button>
+<button id="stop" hidden>قف</button>
+
+<div id="privacy">
+  <div class="card">
+    <h2>قبل ما نبدأ</h2>
+    <p class="sub">لما التطبيق يسمع، الصوت بيروح لخدمة التعرّف على الكلام بتاعة المتصفح (جوجل) عشان يتحوّل لكلام مكتوب. و الكلام اللي بيتقال بيتبعت لـ Groq عشان يرد عليك. مفيش حاجة تانية بتتبعت.</p>
+    <div class="btns">
+      <button class="btn primary" id="ack">فهمت، يلا نبدأ</button>
+    </div>
+  </div>
+</div>
 
 <div id="sheet">
   <div class="card">
@@ -125,6 +141,9 @@
     <div class="btns">
       <button class="btn" id="testVoice">جرّب الصوت</button>
       <button class="btn" id="clearChat">امسح المحادثة</button>
+    </div>
+    <div class="btns">
+      <button class="btn" id="delKey">امسح المفتاح من التليفون</button>
     </div>
     <div class="btns">
       <button class="btn primary" id="save">حفظ</button>
